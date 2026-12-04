@@ -353,7 +353,8 @@ tr.mline.noprice { background: var(--orange-soft); }
 .paper .p-itab td:first-child { width: 7mm; color: #555; }
 .paper .p-itab td:nth-child(3) { width: 14mm; }
 .paper .p-itab td:nth-child(4) { width: 18mm; }
-.paper .p-itab td:nth-child(5) { width: 26mm; }
+.paper .p-itab td:nth-child(5) { width: 26mm; color: #444; }
+.paper .p-itab td:nth-child(6) { width: 26mm; }
 #alloc .bill-items > div { display: block; }
 #alloc .bi-name { font-weight: 600; }
 #alloc .bi-qty::before { content: ' × '; }

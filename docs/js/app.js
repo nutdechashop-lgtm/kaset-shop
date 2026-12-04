@@ -523,7 +523,7 @@ function printPaged(parts) {
     setTimeout(() => window.print(), 80);
   });
 }
-const itemsTable = (it) => (it?.length ? `<tr class="p-items"><td></td><td colspan="5"><table class="p-itab">${it.map((l, k) => `<tr><td class="c">${k + 1})</td><td>${esc(l.name)}</td><td class="r">${qtyFmt(l.qty)}</td><td>${esc(l.unit)}</td><td class="r">${money(l.amount)}</td></tr>`).join('')}</table></td></tr>` : '');
+const itemsTable = (it) => (it?.length ? `<tr class="p-items"><td></td><td colspan="5"><table class="p-itab">${it.map((l, k) => `<tr><td class="c">${k + 1})</td><td>${esc(l.name)}</td><td class="r">${qtyFmt(l.qty)}</td><td>${esc(l.unit)}</td><td class="r">× ${money(l.price ?? (l.qty ? l.amount / l.qty : 0))}</td><td class="r">${money(l.amount)}</td></tr>`).join('')}</table></td></tr>` : '');
 const dt = (iso) => { if (!iso) return ''; const d = new Date(iso); const p = (n) => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear() + 543} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 const dd = (iso) => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}/${m}/${+y + 543}`; };
 function paperHead(title, right) {
@@ -912,8 +912,8 @@ function viewDebt(code) {
 }
 
 // What was bought on a bill, for showing beside debts and receipts.
-const billItems = (b) => (b?.lines || b?.items || []).map((l) => ({ name: l.name || data.products.find((p) => p.code === l.code)?.name || l.code, qty: l.qty, unit: l.unit || '', amount: l.amount }));
-const itemsHtml = (items) => (items.length ? `<div class="bill-items">${items.map((l) => `<div><span class="bi-name">${esc(l.name)}</span><span class="bi-qty">${qtyFmt(l.qty)} ${esc(l.unit)}</span><span class="bi-amt mono">${money(l.amount)}</span></div>`).join('')}</div>` : '');
+const billItems = (b) => (b?.lines || b?.items || []).map((l) => ({ name: l.name || data.products.find((p) => p.code === l.code)?.name || l.code, qty: l.qty, unit: l.unit || '', price: Number(l.price) > 0 ? Number(l.price) : (Number(l.qty) ? round2(l.amount / l.qty) : 0), amount: l.amount }));
+const itemsHtml = (items) => (items.length ? `<div class="bill-items">${items.map((l) => `<div><span class="bi-name">${esc(l.name)}</span><span class="bi-qty">${qtyFmt(l.qty)} ${esc(l.unit)} × ${money(l.price ?? (l.qty ? l.amount / l.qty : 0))}</span><span class="bi-amt mono">${money(l.amount)}</span></div>`).join('')}</div>` : '');
 function viewDebtor(code) {
   const asOf = todayIso();
   const c = data.customers.find((x) => x.code === code);
