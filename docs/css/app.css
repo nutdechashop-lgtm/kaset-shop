@@ -347,14 +347,10 @@ tr.mline.noprice { background: var(--orange-soft); }
   .bi-qty { grid-column: 1; font-size: 14px; }
   .bi-amt { grid-column: 2; }
 }
-.paper .p-items > td { border-top: 0; padding: 0 0 4px; }
-.paper .p-itab { width: 100%; border-collapse: collapse; font-size: 14px; }
-.paper .p-itab td { border: 0 !important; padding: 0 3px; line-height: 1.35; vertical-align: top; }
-.paper .p-itab td:first-child { width: 7mm; color: #555; }
-.paper .p-itab td:nth-child(3) { width: 14mm; }
-.paper .p-itab td:nth-child(4) { width: 18mm; }
-.paper .p-itab td:nth-child(5) { width: 26mm; color: #444; }
-.paper .p-itab td:nth-child(6) { width: 26mm; }
+.paper .p-it > td { font-size: 14px; padding-top: 0; padding-bottom: 0; line-height: 1.4; vertical-align: top; }
+.paper .p-it .p-itn { display: inline-block; min-width: 6mm; color: #555; }
+.paper .p-it .p-itq { white-space: nowrap; }
+.paper .p-it + tr:not(.p-it) > td, .paper .p-it:last-child > td { padding-bottom: 1mm; }
 #alloc .bill-items > div { display: block; }
 #alloc .bi-name { font-weight: 600; }
 #alloc .bi-qty::before { content: ' × '; }

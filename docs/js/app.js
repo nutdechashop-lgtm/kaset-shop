@@ -523,7 +523,8 @@ function printPaged(parts) {
     setTimeout(() => window.print(), 80);
   });
 }
-const itemsTable = (it) => (it?.length ? `<tr class="p-items"><td></td><td colspan="5"><table class="p-itab">${it.map((l, k) => `<tr><td class="c">${k + 1})</td><td>${esc(l.name)}</td><td class="r">${qtyFmt(l.qty)}</td><td>${esc(l.unit)}</td><td class="r">× ${money(l.price ?? (l.qty ? l.amount / l.qty : 0))}</td><td class="r">${money(l.amount)}</td></tr>`).join('')}</table></td></tr>` : '');
+// Item lines of a bill on a 6-column printout: name, quantity, price of one unit in column priceCol, amount in the last column.
+const itemsTable = (it, priceCol = 4) => (it?.length ? it.map((l, k) => `<tr class="p-it"><td></td><td${priceCol > 4 ? ` colspan="${priceCol - 3}"` : ''}><span class="p-itn">${k + 1})</span> ${esc(l.name)}</td><td class="r p-itq">${qtyFmt(l.qty)} ${esc(l.unit)}</td><td class="r">${money(l.price ?? (l.qty ? l.amount / l.qty : 0))}</td>${'<td></td>'.repeat(5 - priceCol)}<td class="r">${money(l.amount)}</td></tr>`).join('') : '');
 const dt = (iso) => { if (!iso) return ''; const d = new Date(iso); const p = (n) => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear() + 543} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 const dd = (iso) => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}/${m}/${+y + 543}`; };
 function paperHead(title, right) {
@@ -569,7 +570,7 @@ function printPayStatement(code, asOf, { rows, res }) {
       <div class="p-box stmt-cust"><div class="p-cell"><div style="font-size:13px">ลูกค้า</div><div class="stmt-name">${c ? `(${esc(c.code)}) ${esc(c.name)}` : esc(code)}</div>${c?.phone ? `<div class="stmt-tel">โทร ${esc(c.phone)}</div>` : ''}${c?.zone ? `<div>ที่อยู่ ${esc(c.zone)}</div>` : ''}</div>
         <div class="p-cell p-side"><div><b>คิดดอกเบี้ยถึงวันที่</b> ${dd(asOf)}</div><div><b>จำนวนบิล</b> ${rows.length} บิล</div><div><b>ผู้พิมพ์</b> ${esc(user?.name || '-')}</div></div></div>`,
     thead: '<thead><tr><th class="c" style="width:10mm">ลำดับ</th><th style="width:26mm">วันที่บิล</th><th>เลขที่บิล</th><th class="r" style="width:25mm">ตัดดอกเบี้ย</th><th class="r" style="width:27mm">ตัดเงินต้น</th><th class="r" style="width:37mm;white-space:nowrap">เงินต้นรวมดอกเบี้ย</th></tr></thead>',
-    groups: rows.map((r, i) => `<tr><td class="c">${i + 1}.</td><td>${dd(r.date)}</td><td>${esc(r.no)}</td><td class="r">${money(r.payInterest)}</td><td class="r">${money(r.payPrincipal)}</td><td class="r"><b>${money(round2(r.payInterest + r.payPrincipal))}</b>${r.principalLeft > 0 ? `<div style="font-size:12px">เหลือต้น ${money(r.principalLeft)}</div>` : ''}</td></tr>${itemsTable(r.items)}`),
+    groups: rows.map((r, i) => `<tr><td class="c">${i + 1}.</td><td>${dd(r.date)}</td><td>${esc(r.no)}</td><td class="r">${money(r.payInterest)}</td><td class="r">${money(r.payPrincipal)}</td><td class="r"><b>${money(round2(r.payInterest + r.payPrincipal))}</b>${r.principalLeft > 0 ? `<div style="font-size:12px">เหลือต้น ${money(r.principalLeft)}</div>` : ''}</td></tr>${itemsTable(r.items, 5)}`),
     foot: `<tr class="p-foot"><td colspan="3" class="r">รวม ${rows.length} บิล</td><td class="r">${money(totalInt)}</td><td class="r">${money(totalPr)}</td><td class="r">${money(grand)}</td></tr>`,
     after: `<div class="p-box p-sum">
       <div class="p-notes"><div class="p-remark">หมายเหตุ :</div><div class="p-words">(${bahtText(grand)})</div></div>
